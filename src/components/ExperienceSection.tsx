@@ -21,16 +21,19 @@ import {
 } from 'lucide-react';
 
 const SKILLS_LIST = [
-  'AI Commercial Video Production',
-  'Director-Level Prompt Architecture',
-  'Base-Image Character Consistency',
-  'Meta Ads (Facebook & Instagram)',
-  'Creative A/B & Hook Testing',
-  'Claude-Powered Ad Scriptwriting',
-  'Consumer Psychology & Audience Research',
-  'Multilingual Voiceover Sync',
-  'Python – Basic Web Development',
-  'Conversion Landing Pages & Pitch Decks'
+  'Google Veo',
+  'Higgsfield AI',
+  'Anthropic Claude',
+  'Google Gemini',
+  'OpenAI ChatGPT',
+  'Suno AI',
+  'ElevenLabs',
+  'Meta Ads Manager',
+  'Python & Django',
+  'Lovable.dev',
+  'Bolt.new',
+  'Canva',
+  'Google Workspace'
 ];
 
 const LANGUAGES = [
@@ -73,13 +76,13 @@ export default function ExperienceSection() {
             </h2>
           </div>
 
-          {/* Download Full CV Button */}
+          {/* My CV Button */}
           <button
             onClick={handleCvDownload}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/5 hover:bg-crimson border border-white/15 hover:border-crimson text-white text-xs font-semibold tracking-wider uppercase transition-all duration-200 self-start sm:self-auto group shadow-sm"
           >
             <Download className="w-3.5 h-3.5 text-crimson group-hover:text-white transition-colors" />
-            <span>Download Agency CV</span>
+            <span>My CV</span>
             <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </button>
         </motion.div>
@@ -189,7 +192,7 @@ export default function ExperienceSection() {
                     </span>
                   </div>
                   <h3 className="font-display font-extrabold text-lg sm:text-xl md:text-2xl text-white">
-                    AI Commercial Video Producer &amp; Performance Creative Strategist
+                    AI Commercial Video Producer | AI Integrated Meta Ads Specialist
                   </h3>
                   <div className="flex flex-wrap items-center gap-3 text-xs text-metallic font-mono pt-1">
                     <span className="text-white font-medium">Independent / Remote Production</span>
@@ -237,21 +240,18 @@ export default function ExperienceSection() {
               </div>
 
               <div className="space-y-5">
-                {/* Degree 1: MA Sociology (2024 – 2026, without (Expected)) */}
+                {/* Degree 1: MA Sociology (2024 – Ongoing) */}
                 <div className="p-4 sm:p-5 rounded-2xl bg-black/40 border border-white/5 space-y-2">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                     <h4 className="font-display font-bold text-base text-white">
                       Master of Arts (MA) in Sociology
                     </h4>
                     <span className="text-xs font-mono font-bold text-crimson">
-                      2024 – 2026
+                      2024 – Ongoing
                     </span>
                   </div>
                   <p className="text-xs text-metallic">
-                    Indira Gandhi National Open University (IGNOU)
-                  </p>
-                  <p className="text-[11px] text-metallic/80 leading-relaxed pt-1">
-                    Specialized study in consumer sociology, media influence, cultural communication, and collective social behavior — directly applied to target audience segmentation and commercial advertising psychology.
+                    Indira Gandhi National Open University (IGNOU) · Currently pursuing 2nd year
                   </p>
                 </div>
 

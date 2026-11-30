@@ -66,14 +66,14 @@ export default function Navbar() {
 
           {/* Right Action Buttons */}
           <div className="hidden sm:flex items-center space-x-3">
-            {/* Download CV */}
+            {/* My CV */}
             <button
               onClick={handleCvDownload}
               className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold tracking-wider uppercase rounded-full bg-transparent text-white border border-white/20 hover:border-crimson hover:text-crimson transition-all duration-200"
-              title="Download CV (PDF)"
+              title="My CV (PDF)"
             >
               <Download className="w-3.5 h-3.5 text-crimson" />
-              <span>Download CV</span>
+              <span>My CV</span>
             </button>
 
             {/* Chat on WhatsApp */}
@@ -122,7 +122,7 @@ export default function Navbar() {
               className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold tracking-wider uppercase rounded-full bg-transparent text-white border border-white/20 hover:border-crimson"
             >
               <Download className="w-4 h-4 text-crimson" />
-              <span>Download CV (PDF)</span>
+              <span>My CV</span>
             </button>
             <a
               href={PORTFOLIO_CONFIG.whatsappUrl}

@@ -109,13 +109,13 @@ export default function FooterSection() {
               <ArrowUpRight className="w-4 h-4" />
             </a>
 
-            {/* Download CV */}
+            {/* My CV */}
             <button
               onClick={handleCvDownload}
               className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-transparent hover:bg-white text-white hover:text-black border-2 border-white text-xs sm:text-sm font-bold tracking-wider uppercase transition-all duration-200"
             >
               <Download className="w-4 h-4" />
-              <span>Download CV</span>
+              <span>My CV</span>
             </button>
 
             {/* Social Icons */}

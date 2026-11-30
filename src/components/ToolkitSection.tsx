@@ -17,7 +17,7 @@ interface ToolItem {
   id: string;
   name: string;
   role: string;
-  category: 'AI Video & Visual' | 'Copy, Strategy & Audio AI' | 'Paid Social' | 'Web Development & Design';
+  category: 'AI Video & Visual' | 'Copy, Strategy & Audio AI' | 'Paid Social' | 'Web Development, Design & Productivity';
   badge?: string;
   imageSrc?: string;
   customIcon?: React.ReactNode;
@@ -135,6 +135,24 @@ const TOOLS_DATA: ToolItem[] = [
       'Delivers copyright-cleared audio stems aligned with multilingual voiceovers.'
     ]
   },
+  {
+    id: 'elevenlabs',
+    name: 'ElevenLabs',
+    role: 'AI Voice Synthesis & Dubbing',
+    category: 'Copy, Strategy & Audio AI',
+    badge: 'Voice AI',
+    customIcon: (
+      <svg viewBox="0 0 24 24" className="w-8 h-8" fill="none">
+        <rect x="7" y="4" width="3.5" height="16" rx="1.75" fill="#FFFFFF" />
+        <rect x="13.5" y="4" width="3.5" height="16" rx="1.75" fill="#E11D48" />
+      </svg>
+    ),
+    bullets: [
+      'Generates lifelike multilingual voiceovers and regional ad narrations with natural pacing.',
+      'Produces studio-grade commercial voice clones and expressive emotional delivery.',
+      'Supports rapid A/B voiceover testing across Malayalam, English, and GCC campaigns.'
+    ]
+  },
 
   // ====================================================================
   // 3. PAID SOCIAL (Audience Segmentation card completely removed!)
@@ -192,13 +210,13 @@ const TOOLS_DATA: ToolItem[] = [
   },
 
   // ====================================================================
-  // 4. WEB DEVELOPMENT & DESIGN (Google Slides completely removed!)
+  // 4. WEB DEVELOPMENT, DESIGN & PRODUCTIVITY
   // ====================================================================
   {
     id: 'python-django',
     name: 'Python & Django',
     role: 'Web Development & Dynamic Backends',
-    category: 'Web Development & Design',
+    category: 'Web Development, Design & Productivity',
     badge: 'Certified 2025',
     customIcon: (
       <svg viewBox="0 0 24 24" className="w-8 h-8" fill="none">
@@ -216,7 +234,7 @@ const TOOLS_DATA: ToolItem[] = [
     id: 'lovable',
     name: 'Lovable.dev',
     role: 'AI Full-Stack Development',
-    category: 'Web Development & Design',
+    category: 'Web Development, Design & Productivity',
     badge: 'Modern UI',
     customIcon: (
       <svg viewBox="0 0 24 24" className="w-8 h-8" fill="none">
@@ -239,7 +257,7 @@ const TOOLS_DATA: ToolItem[] = [
     id: 'bolt',
     name: 'Bolt.new',
     role: 'Rapid Web & Landing Page Builds',
-    category: 'Web Development & Design',
+    category: 'Web Development, Design & Productivity',
     badge: 'Web Containers',
     imageSrc: '/logos/bolt.png',
     bullets: [
@@ -252,7 +270,7 @@ const TOOLS_DATA: ToolItem[] = [
     id: 'canva',
     name: 'Canva',
     role: 'Visual Design & Social Assets',
-    category: 'Web Development & Design',
+    category: 'Web Development, Design & Productivity',
     badge: 'Design Suite',
     customIcon: (
       <svg viewBox="0 0 24 24" className="w-8 h-8" fill="none">
@@ -271,6 +289,26 @@ const TOOLS_DATA: ToolItem[] = [
       'Creates high-CTR ad thumbnails, typography overlays, and social assets.',
       'Prepares visual brand collateral aligned with client brand identity.'
     ]
+  },
+  {
+    id: 'google-workspace',
+    name: 'Google Workspace',
+    role: 'Campaign Collaboration & Docs Suite',
+    category: 'Web Development, Design & Productivity',
+    badge: 'Productivity',
+    customIcon: (
+      <svg viewBox="0 0 24 24" className="w-8 h-8" fill="none">
+        <path d="M12 11V14.5H17.2C16.9 16.2 15.3 18.5 12 18.5C8.9 18.5 6.4 16 6.4 12.9C6.4 9.8 8.9 7.3 12 7.3C13.8 7.3 15 8.1 15.7 8.7L18.4 6.1C16.7 4.5 14.5 3.5 12 3.5C6.8 3.5 2.5 7.7 2.5 12.9C2.5 18.1 6.8 22.3 12 22.3C17.5 22.3 21.1 18.4 21.1 13.1C21.1 12.4 21 11.7 20.9 11H12Z" fill="#4285F4"/>
+        <path d="M3.7 8.4L6.8 10.7C7.6 8.6 9.6 7.3 12 7.3C13.8 7.3 15 8.1 15.7 8.7L18.4 6.1C16.7 4.5 14.5 3.5 12 3.5C8.2 3.5 5 5.6 3.7 8.4Z" fill="#EA4335"/>
+        <path d="M12 22.3C14.5 22.3 16.7 21.4 18.3 19.9L15.3 17.5C14.4 18.1 13.3 18.5 12 18.5C9.4 18.5 7.3 16.8 6.6 14.5L3.4 16.9C4.9 20.1 8.2 22.3 12 22.3Z" fill="#34A853"/>
+        <path d="M3.4 16.9L6.6 14.5C6.4 14 6.4 13.5 6.4 12.9C6.4 12.1 6.5 11.4 6.8 10.7L3.7 8.4C2.9 9.8 2.5 11.3 2.5 12.9C2.5 14.3 2.8 15.7 3.4 16.9Z" fill="#FBBC05"/>
+      </svg>
+    ),
+    bullets: [
+      'Manages campaign briefs, production schedules, and Meta Ads performance sheets.',
+      'Coordinates cloud asset delivery and client review workflows via Google Drive & Docs.',
+      'Tracks ad testing metrics and reporting data cleanly across client accounts.'
+    ]
   }
 ];
 
@@ -279,7 +317,7 @@ const CATEGORIES = [
   'AI Video & Visual',
   'Copy, Strategy & Audio AI',
   'Paid Social',
-  'Web Development & Design'
+  'Web Development, Design & Productivity'
 ] as const;
 
 export default function ToolkitSection() {

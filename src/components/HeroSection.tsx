@@ -66,7 +66,7 @@ export default function HeroSection() {
           transition={{ duration: 0.75, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
           className="text-xs sm:text-sm md:text-base font-semibold text-white tracking-wide max-w-3xl mx-auto uppercase font-mono"
         >
-          AI Commercial Video Producer <span className="text-crimson mx-2">|</span> Performance Creative &amp; Meta Ads Strategist
+          AI Commercial Video Producer <span className="text-crimson mx-2">|</span> AI Integrated Meta Ads Specialist
         </motion.p>
 
         {/* Short 2-Line Intro (Crisp, Scannable & Free of Bloat) */}
@@ -239,14 +239,14 @@ export default function HeroSection() {
               <ArrowUpRight className="w-4 h-4 text-metallic group-hover:text-crimson group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </a>
 
-            {/* CTA 3: Download CV */}
+            {/* CTA 3: My CV */}
             <button
               onClick={handleCvDownload}
               className="w-full inline-flex items-center justify-between px-5 py-3 rounded-full bg-[#16161C] border border-white/15 hover:border-crimson text-white text-xs font-semibold tracking-wider uppercase transition-all duration-200 hover:scale-[1.01] group"
             >
               <div className="flex items-center gap-2">
                 <Download className="w-3.5 h-3.5 text-crimson" />
-                <span>Download CV</span>
+                <span>My CV</span>
               </div>
               <ArrowUpRight className="w-4 h-4 text-metallic group-hover:text-crimson group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </button>

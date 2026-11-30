@@ -1,9 +1,7 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { PORTFOLIO_CONFIG } from '@/config/portfolio.config';
 import { Film, TrendingUp, Sparkles, Code2 } from 'lucide-react';
 
 const SERVICES_DATA = [
@@ -69,51 +67,36 @@ export default function ServicesSection() {
           </span>
         </motion.div>
 
-        {/* 2-Column Clean Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          
-          {/* LEFT SIDE: Portrait + Concise Agency Summary (No Bloat, No Theory) */}
+        {/* Clean Full-Width Layout (No Middle Portrait Gap) */}
+        <div className="space-y-6">
+          {/* Direct 2-Line Production Focus Banner */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.12 }}
             transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5 space-y-5"
+            className="p-4 sm:p-5 rounded-2xl bg-[#111115] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
           >
-            <div className="relative w-full h-[360px] sm:h-[420px] rounded-3xl overflow-hidden bg-[#111115] border border-white/10 group shadow-lg">
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0F] via-transparent to-transparent z-10" />
-              <Image
-                src={PORTFOLIO_CONFIG.photos.services}
-                alt="Muhammed Jubair T - Agency Capabilities"
-                fill
-                sizes="(max-width: 1024px) 100vw, 40vw"
-                className="object-cover object-top transition-transform duration-700 group-hover:scale-105 filter contrast-[1.02]"
-              />
-              <div className="absolute top-4 left-4 z-20">
-                <span className="text-[10px] font-mono tracking-wider px-3 py-1 rounded-full bg-black/80 border border-crimson/40 text-crimson uppercase font-bold backdrop-blur-md">
-                  Production Studio
-                </span>
-              </div>
-            </div>
-
-            {/* Direct 2-Line Summary */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#111115] border border-white/10 space-y-1.5">
+            <div className="space-y-1">
               <span className="text-[10px] font-mono tracking-widest uppercase text-crimson font-bold block">
                 PRODUCTION FOCUS //
               </span>
-              <p className="text-xs sm:text-sm text-metallic-light leading-relaxed font-sans">
+              <p className="text-xs sm:text-sm text-metallic-light leading-relaxed font-sans max-w-4xl">
                 Full-cycle ad campaign execution: from generative AI video direction and Claude-assisted multilingual scripting to Meta Ads creative A/B testing and high-speed web landing pages.
               </p>
             </div>
+            <span className="text-[10px] font-mono tracking-wider px-3 py-1 rounded-full bg-black/80 border border-crimson/40 text-crimson uppercase font-bold shrink-0 self-start sm:self-center">
+              Production Studio
+            </span>
           </motion.div>
 
-          {/* RIGHT SIDE: 4 Crisp 1-Line Service Cards */}
+          {/* 2x2 Grid of 4 Crisp Service Cards */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.12 }}
             transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7 space-y-3.5"
+            className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"
           >
             {SERVICES_DATA.map((service) => (
               <div
@@ -146,7 +129,6 @@ export default function ServicesSection() {
               </div>
             ))}
           </motion.div>
-
         </div>
 
       </div>

@@ -84,12 +84,12 @@ export const ADMIN_CREDENTIALS = {
 
 export const PORTFOLIO_CONFIG: PortfolioConfigType = {
   name: "MUHAMMED JUBAIR T",
-  role: "AI Commercial Video Producer | Performance Creative & Meta Ads Strategist",
+  role: "AI Commercial Video Producer | AI Integrated Meta Ads Specialist",
   whatsappUrl: "https://wa.me/918129418544?text=Hi%20Muhammed%20Jubair%2C%20I%20saw%20your%20portfolio%20and%20want%20to%20discuss%20a%20commercial%20ad%20project.",
   phone: "+91 8129418544",
   email: "jubujubair257@gmail.com",
   location: "Kerala, India",
-  cvDownloadUrl: "/Muhammed_Jubair_T_CV_Updated.pdf",
+  cvDownloadUrl: "/Muhammed_Jubair_T_CV.pdf",
   googleDriveUrl: "https://drive.google.com/drive/home",
   metaAdsReportUrl: "/meta-ads/Chayam_Meta_Ads_Performance_Report.csv",
   photos: {

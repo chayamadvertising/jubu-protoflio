@@ -4,7 +4,7 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'Portfolio',
   description:
-    'AI Commercial Video Producer & Performance Creative Strategist. 150+ commercial AI ad films, Claude-assisted scripting, and Meta Ads performance creative by Muhammed Jubair T.',
+    'AI Commercial Video Producer | AI Integrated Meta Ads Specialist. 150+ commercial AI ad films, Claude-assisted scripting, and Meta Ads performance creative by Muhammed Jubair T.',
   keywords: [
     'Portfolio',
     'Muhammed Jubair T',

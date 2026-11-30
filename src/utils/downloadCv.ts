@@ -17,10 +17,10 @@ export function handleCvDownload(e?: React.MouseEvent) {
     // Ignore confetti errors if canvas unavailable
   }
 
-  // Trigger download with CV name matching updated advertising agency resume
+  // Trigger download with updated CV filename
   const link = document.createElement('a');
-  link.href = PORTFOLIO_CONFIG.cvDownloadUrl || '/Muhammed_Jubair_T_CV_Updated.pdf';
-  link.download = 'Muhammed_Jubair_T_CV_Updated.pdf';
+  link.href = PORTFOLIO_CONFIG.cvDownloadUrl || '/Muhammed_Jubair_T_CV.pdf';
+  link.download = 'Muhammed_Jubair_T_CV.pdf';
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
