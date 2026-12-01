@@ -278,6 +278,9 @@ export default function FeaturedWorkSection() {
   const [showAdminModal, setShowAdminModal] = useState(false);
   const [adminTab, setAdminTab] = useState<'reels' | 'shorts' | 'designs' | 'web' | 'platforms'>('reels');
   const [saveSuccessNotice, setSaveSuccessNotice] = useState(false);
+  const [saveMessage, setSaveMessage] = useState('Media links and uploaded videos updated.');
+  const [savingToCloud, setSavingToCloud] = useState(false);
+  const [cloudStatus, setCloudStatus] = useState<{ githubSyncConfigured: boolean; isVercel: boolean } | null>(null);
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
   const [visibleDesignCount, setVisibleDesignCount] = useState(4);
   const [selectedDesignPreview, setSelectedDesignPreview] = useState<CommercialDesignItem | null>(null);
@@ -307,88 +310,121 @@ export default function FeaturedWorkSection() {
     } catch {}
   }, []);
 
-  // Load persisted config from localStorage if present
+  // Helper to apply parsed showcase config cleanly
+  const applyParsedConfig = (parsed: any) => {
+    if (!parsed || typeof parsed !== 'object') return;
+    if (parsed.instagramProfileUrl && parsed.instagramProfileUrl !== 'https://www.instagram.com/') {
+      setInstagramProfileUrl(parsed.instagramProfileUrl);
+    } else {
+      setInstagramProfileUrl(PORTFOLIO_CONFIG.instagramProfileUrl);
+    }
+    if (Array.isArray(parsed.instagramReels) && parsed.instagramReels.length > 0) {
+      const sanitizedReels = parsed.instagramReels.map((item: any, idx: number) => {
+        let cleanUrl = typeof item.url === 'string' ? item.url : '';
+        if (cleanUrl.endsWith('.mov')) {
+          cleanUrl = cleanUrl.replace(/\.mov$/i, '.mp4');
+        }
+        if (cleanUrl.includes('PASTE_REEL_LINK')) {
+          cleanUrl = PORTFOLIO_CONFIG.instagramReels[idx]?.url || '';
+        }
+        const defaultReel = PORTFOLIO_CONFIG.instagramReels[idx];
+        const thumb = typeof item.thumbnail === 'string'
+          ? item.thumbnail
+          : (cleanUrl && defaultReel && cleanUrl === defaultReel.url ? defaultReel.thumbnail : '');
+        return {
+          ...item,
+          url: cleanUrl,
+          thumbnail: thumb
+        };
+      });
+      setInstagramReels(sanitizedReels);
+    } else {
+      setInstagramReels(PORTFOLIO_CONFIG.instagramReels);
+    }
+    if (parsed.youtubeChannelUrl && parsed.youtubeChannelUrl !== 'https://www.youtube.com/') {
+      setYoutubeChannelUrl(parsed.youtubeChannelUrl);
+    } else {
+      setYoutubeChannelUrl(PORTFOLIO_CONFIG.youtubeChannelUrl);
+    }
+    if (Array.isArray(parsed.youtubeShorts) && parsed.youtubeShorts.length === 4) {
+      const sanitizedShorts = parsed.youtubeShorts.map((item: any, idx: number) => {
+        let cleanUrl = item.url || '';
+        if (cleanUrl.endsWith('.mov')) {
+          cleanUrl = cleanUrl.replace(/\.mov$/i, '.mp4');
+        }
+        if (!cleanUrl || cleanUrl.includes('PASTE_SHORTS_LINK') || cleanUrl.startsWith('/videos/')) {
+          cleanUrl = PORTFOLIO_CONFIG.youtubeShorts[idx]?.url;
+        }
+        const p = parseYouTubeUrl(cleanUrl);
+        return {
+          ...item,
+          title: item.title && !item.title.startsWith('AI Commercial Short') ? item.title : PORTFOLIO_CONFIG.youtubeShorts[idx].title,
+          url: cleanUrl,
+          thumbnail: p.isValid && p.thumbnailUrl ? p.thumbnailUrl : (PORTFOLIO_CONFIG.youtubeShorts[idx]?.thumbnail || `/shorts/short${idx + 1}.jpg`)
+        };
+      });
+      setYoutubeShorts(sanitizedShorts);
+    } else {
+      setYoutubeShorts(PORTFOLIO_CONFIG.youtubeShorts);
+    }
+    if (parsed.googleDriveUrl && parsed.googleDriveUrl !== 'https://drive.google.com/') {
+      setGoogleDriveUrl(parsed.googleDriveUrl);
+    } else {
+      setGoogleDriveUrl(PORTFOLIO_CONFIG.googleDriveUrl);
+    }
+    if (Array.isArray(parsed.commercialDesigns) && parsed.commercialDesigns.length > 0) {
+      setCommercialDesigns(parsed.commercialDesigns);
+    }
+    if (Array.isArray(parsed.webProjects) && parsed.webProjects.length > 0) {
+      setWebProjects(parsed.webProjects);
+    } else {
+      setWebProjects(PORTFOLIO_CONFIG.webProjects || []);
+    }
+    if (parsed.linkedinProfileUrl && parsed.linkedinProfileUrl !== 'https://www.linkedin.com/') {
+      setLinkedinProfileUrl(parsed.linkedinProfileUrl);
+    } else {
+      setLinkedinProfileUrl(PORTFOLIO_CONFIG.linkedinProfileUrl);
+    }
+    if (parsed.whatsappUrl) setWhatsappUrl(parsed.whatsappUrl);
+  };
+
+  // Load persisted config from localStorage AND shared server showcase-config API
   useEffect(() => {
+    let localParsed: any = null;
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.instagramProfileUrl && parsed.instagramProfileUrl !== 'https://www.instagram.com/') {
-          setInstagramProfileUrl(parsed.instagramProfileUrl);
-        } else {
-          setInstagramProfileUrl(PORTFOLIO_CONFIG.instagramProfileUrl);
-        }
-        if (Array.isArray(parsed.instagramReels) && parsed.instagramReels.length > 0) {
-          const sanitizedReels = parsed.instagramReels.map((item: any, idx: number) => {
-            let cleanUrl = typeof item.url === 'string' ? item.url : '';
-            if (cleanUrl.endsWith('.mov')) {
-              cleanUrl = cleanUrl.replace(/\.mov$/i, '.mp4');
-            }
-            if (cleanUrl.includes('PASTE_REEL_LINK')) {
-              cleanUrl = PORTFOLIO_CONFIG.instagramReels[idx]?.url || '';
-            }
-            const defaultReel = PORTFOLIO_CONFIG.instagramReels[idx];
-            const thumb = typeof item.thumbnail === 'string'
-              ? item.thumbnail
-              : (cleanUrl && defaultReel && cleanUrl === defaultReel.url ? defaultReel.thumbnail : '');
-            return {
-              ...item,
-              url: cleanUrl,
-              thumbnail: thumb
-            };
-          });
-          setInstagramReels(sanitizedReels);
-        } else {
-          setInstagramReels(PORTFOLIO_CONFIG.instagramReels);
-        }
-        if (parsed.youtubeChannelUrl && parsed.youtubeChannelUrl !== 'https://www.youtube.com/') {
-          setYoutubeChannelUrl(parsed.youtubeChannelUrl);
-        } else {
-          setYoutubeChannelUrl(PORTFOLIO_CONFIG.youtubeChannelUrl);
-        }
-        if (Array.isArray(parsed.youtubeShorts) && parsed.youtubeShorts.length === 4) {
-          const sanitizedShorts = parsed.youtubeShorts.map((item: any, idx: number) => {
-            let cleanUrl = item.url || '';
-            if (cleanUrl.endsWith('.mov')) {
-              cleanUrl = cleanUrl.replace(/\.mov$/i, '.mp4');
-            }
-            // If previously erroneously saved as MP4 or placeholder, restore proper YouTube link
-            if (!cleanUrl || cleanUrl.includes('PASTE_SHORTS_LINK') || cleanUrl.startsWith('/videos/')) {
-              cleanUrl = PORTFOLIO_CONFIG.youtubeShorts[idx]?.url;
-            }
-            const p = parseYouTubeUrl(cleanUrl);
-            return {
-              ...item,
-              title: item.title && !item.title.startsWith('AI Commercial Short') ? item.title : PORTFOLIO_CONFIG.youtubeShorts[idx].title,
-              url: cleanUrl,
-              thumbnail: p.isValid && p.thumbnailUrl ? p.thumbnailUrl : (PORTFOLIO_CONFIG.youtubeShorts[idx]?.thumbnail || `/shorts/short${idx + 1}.jpg`)
-            };
-          });
-          setYoutubeShorts(sanitizedShorts);
-        } else {
-          setYoutubeShorts(PORTFOLIO_CONFIG.youtubeShorts);
-        }
-        if (parsed.googleDriveUrl && parsed.googleDriveUrl !== 'https://drive.google.com/') {
-          setGoogleDriveUrl(parsed.googleDriveUrl);
-        } else {
-          setGoogleDriveUrl(PORTFOLIO_CONFIG.googleDriveUrl);
-        }
-        if (Array.isArray(parsed.commercialDesigns) && parsed.commercialDesigns.length > 0) setCommercialDesigns(parsed.commercialDesigns);
-        if (Array.isArray(parsed.webProjects) && parsed.webProjects.length > 0) {
-          setWebProjects(parsed.webProjects);
-        } else {
-          setWebProjects(PORTFOLIO_CONFIG.webProjects || []);
-        }
-        if (parsed.linkedinProfileUrl && parsed.linkedinProfileUrl !== 'https://www.linkedin.com/') {
-          setLinkedinProfileUrl(parsed.linkedinProfileUrl);
-        } else {
-          setLinkedinProfileUrl(PORTFOLIO_CONFIG.linkedinProfileUrl);
-        }
-        if (parsed.whatsappUrl) setWhatsappUrl(parsed.whatsappUrl);
+        localParsed = JSON.parse(saved);
+        applyParsedConfig(localParsed);
       }
     } catch {
       // fallback to defaults silently
     }
+
+    // Fetch live shared showcase config from server / GitHub so all devices see updates
+    fetch('/api/showcase-config', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        setCloudStatus({
+          githubSyncConfigured: Boolean(data.githubSyncConfigured),
+          isVercel: Boolean(data.isVercel),
+        });
+        if (data.config) {
+          const serverTime = Number(data.config.updatedAt || 0);
+          const localTime = Number(localParsed?.updatedAt || 0);
+          if (!localParsed || (serverTime > 0 && serverTime >= localTime)) {
+            applyParsedConfig(data.config);
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(data.config));
+              window.dispatchEvent(new Event('mjt_config_updated'));
+            } catch {}
+          }
+        }
+      })
+      .catch(() => {
+        // Offline or unreachable, keep local/default state
+      });
   }, []);
 
   // Open Admin Edit Modal (Protected by jubu41:5445)
@@ -451,8 +487,9 @@ export default function FeaturedWorkSection() {
     } catch {}
   };
 
-  // Save All Changes & Lock
-  const handleSaveAndLock = () => {
+  // Save All Changes, Sync to Server / GitHub & Lock
+  const handleSaveAndLock = async () => {
+    setSavingToCloud(true);
     setInstagramProfileUrl(editInstagramProfile);
     setInstagramReels(editReels);
     setYoutubeChannelUrl(editYoutubeChannel);
@@ -464,6 +501,7 @@ export default function FeaturedWorkSection() {
     setWhatsappUrl(editWhatsapp);
 
     const payload = {
+      updatedAt: Date.now(),
       instagramProfileUrl: editInstagramProfile,
       instagramReels: editReels,
       youtubeChannelUrl: editYoutubeChannel,
@@ -480,13 +518,33 @@ export default function FeaturedWorkSection() {
       window.dispatchEvent(new Event('mjt_config_updated'));
     } catch (storageErr) {
       console.warn('LocalStorage quota notice:', storageErr);
-      alert('Changes applied to the current view, but browser storage limit (5 MB) was exceeded — remove unused large uploads or upload on localhost / configure GITHUB_TOKEN on Vercel for permanent persistence.');
     }
 
+    let nextMsg = 'Saved in this browser only.';
+    try {
+      const res = await fetch('/api/showcase-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ config: payload, auth: ADMIN_CREDENTIALS }),
+      });
+      const result = await res.json().catch(() => null);
+      if (result?.syncedToGitHub) {
+        nextMsg = 'Saved & synced LIVE to GitHub/Vercel! All phones and browsers will now see your updates.';
+      } else if (result?.savedToDisk) {
+        nextMsg = 'Saved to localhost (public/data/showcase-config.json). Push to GitHub to update your live Vercel link.';
+      } else {
+        nextMsg = 'Saved in this browser only. Add GITHUB_TOKEN in Vercel Environment Variables for instant global sync across all devices.';
+      }
+    } catch {
+      nextMsg = 'Saved in this browser only (server sync unreachable).';
+    }
+
+    setSaveMessage(nextMsg);
+    setSavingToCloud(false);
     setIsLocked(true);
     setShowAdminModal(false);
     setSaveSuccessNotice(true);
-    setTimeout(() => setSaveSuccessNotice(false), 4000);
+    setTimeout(() => setSaveSuccessNotice(false), 7000);
   };
 
   // Bulk Upload Multiple Commercial Designs (up to 10 files) with client compression & resilient fallback
@@ -806,9 +864,12 @@ export default function FeaturedWorkSection() {
           {/* Admin Lock / Edit Control Button (Protected) */}
           <div className="flex items-center gap-3 self-start md:self-auto">
             {saveSuccessNotice && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-full">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Saved &amp; Locked</span>
+              <span
+                className="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-full max-w-md truncate"
+                title={saveMessage}
+              >
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{saveMessage}</span>
               </span>
             )}
 
@@ -2396,11 +2457,32 @@ export default function FeaturedWorkSection() {
                 </div>
               )}
 
+              {/* Live Global Sync Status Notice */}
+              {cloudStatus && (
+                <div
+                  className={`mt-5 p-3 rounded-xl border text-[11px] font-mono flex items-center gap-2 ${
+                    cloudStatus.githubSyncConfigured
+                      ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300'
+                      : 'bg-amber-500/10 border-amber-500/25 text-amber-200'
+                  }`}
+                >
+                  <Globe className="w-4 h-4 shrink-0" />
+                  <span>
+                    {cloudStatus.githubSyncConfigured
+                      ? 'Global Live Sync ACTIVE: Clicking "Save & Lock Changes" commits straight to GitHub so every device & browser sees your edits.'
+                      : cloudStatus.isVercel
+                        ? 'Browser-Only Mode on Vercel: Add GITHUB_TOKEN in Vercel Settings -> Environment Variables so Admin edits sync to all visitors globally.'
+                        : 'Localhost Mode: Saving updates public/data/showcase-config.json locally. Push to GitHub (or set GITHUB_TOKEN) to update your live Vercel link.'}
+                  </span>
+                </div>
+              )}
+
               {/* Modal Action Footer */}
-              <div className="pt-6 mt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div className="pt-5 mt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
                 <button
                   onClick={handleResetToDefaults}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-white/5 hover:bg-white/10 text-metallic hover:text-white text-xs font-mono transition-colors"
+                  disabled={savingToCloud}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-white/5 hover:bg-white/10 text-metallic hover:text-white text-xs font-mono transition-colors disabled:opacity-50"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   <span>Reset to Defaults</span>
@@ -2409,17 +2491,28 @@ export default function FeaturedWorkSection() {
                 <div className="flex items-center gap-3 w-full sm:w-auto">
                   <button
                     onClick={() => setShowAdminModal(false)}
-                    className="flex-1 sm:flex-initial px-5 py-2.5 rounded-full bg-transparent border border-white/15 hover:bg-white/5 text-white text-xs font-semibold uppercase tracking-wider transition-colors"
+                    disabled={savingToCloud}
+                    className="flex-1 sm:flex-initial px-5 py-2.5 rounded-full bg-transparent border border-white/15 hover:bg-white/5 text-white text-xs font-semibold uppercase tracking-wider transition-colors disabled:opacity-50"
                   >
                     Cancel
                   </button>
 
                   <button
                     onClick={handleSaveAndLock}
-                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-crimson hover:bg-crimson-bright text-white text-xs font-bold uppercase tracking-wider shadow-crimson-subtle transition-all duration-200"
+                    disabled={savingToCloud}
+                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-crimson hover:bg-crimson-bright text-white text-xs font-bold uppercase tracking-wider shadow-crimson-subtle transition-all duration-200 disabled:opacity-60"
                   >
-                    <Lock className="w-3.5 h-3.5" />
-                    <span>Save &amp; Lock Changes</span>
+                    {savingToCloud ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Syncing...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Lock className="w-3.5 h-3.5" />
+                        <span>Save &amp; Lock Changes</span>
+                      </>
+                    )}
                   </button>
                 </div>
               </div>

@@ -1,0 +1,116 @@
+{
+  "updatedAt": 0,
+  "instagramProfileUrl": "https://www.instagram.com/jb_ai_creations?utm_source=qr&stkn=MTloenk3OHdpczEyMg==",
+  "instagramReels": [
+    {
+      "id": 1,
+      "title": "AI Commercial Video 01",
+      "url": "/videos/reel1.mp4",
+      "thumbnail": "/reels/reel1.jpg"
+    },
+    {
+      "id": 2,
+      "title": "AI Commercial Video 02",
+      "url": "/videos/reel2.mp4",
+      "thumbnail": "/reels/reel2.jpg"
+    },
+    {
+      "id": 3,
+      "title": "AI Commercial Video 03",
+      "url": "/videos/reel3.mp4",
+      "thumbnail": "/reels/reel3.jpg"
+    },
+    {
+      "id": 4,
+      "title": "AI Commercial Video 04",
+      "url": "/videos/reel4.mp4",
+      "thumbnail": "/reels/reel4.jpg"
+    }
+  ],
+  "youtubeChannelUrl": "https://youtube.com/@jbaicreations?si=AgkYT9OTHcIin3aU",
+  "youtubeShorts": [
+    {
+      "id": 1,
+      "title": "Save The Date // AI Commercial Short",
+      "url": "https://www.youtube.com/shorts/jVeBJNeT8_E",
+      "thumbnail": "https://img.youtube.com/vi/jVeBJNeT8_E/hqdefault.jpg"
+    },
+    {
+      "id": 2,
+      "title": "One // Cinematic AI Concept Short",
+      "url": "https://www.youtube.com/shorts/ApRwKrXGppc",
+      "thumbnail": "https://img.youtube.com/vi/ApRwKrXGppc/hqdefault.jpg"
+    },
+    {
+      "id": 3,
+      "title": "AI Commercial Ad Reel // Multi-Shot",
+      "url": "https://www.youtube.com/shorts/Ym0ORXsEi1c",
+      "thumbnail": "https://img.youtube.com/vi/Ym0ORXsEi1c/hqdefault.jpg"
+    },
+    {
+      "id": 4,
+      "title": "Chayam // Commercial Production Short",
+      "url": "https://www.youtube.com/shorts/A3sLMPTHW_E",
+      "thumbnail": "https://img.youtube.com/vi/A3sLMPTHW_E/hqdefault.jpg"
+    }
+  ],
+  "googleDriveUrl": "https://drive.google.com/drive/home",
+  "commercialDesigns": [
+    {
+      "id": 1,
+      "title": "Chayam Advertising & Events — Flex, 3D LED & Printing",
+      "category": "Print & Commercial Production",
+      "description": "High-impact flex printing, vinyl wraps, 3D LED signage, and brand installations.",
+      "image": "/designs/design1.jpg",
+      "badge": "Print Production",
+      "aspect": "3:4"
+    },
+    {
+      "id": 2,
+      "title": "Auditorium Grand Opening Launch — Mukkam Calicut",
+      "category": "Event & Commercial Signage",
+      "description": "Velvet unveil campaign, 3D architectural lighting, and opening announcement poster.",
+      "image": "/designs/design2.jpg",
+      "badge": "Brand Launch",
+      "aspect": "3:4"
+    },
+    {
+      "id": 3,
+      "title": "Para Parakkum Chayam — 3D Rocket Commercial Sign",
+      "category": "3D Signage & Visual Identity",
+      "description": "Dynamic 3D illuminated rocket exhaust signage with stadium floodlights.",
+      "image": "/designs/design3.jpg",
+      "badge": "3D Signage",
+      "aspect": "3:4"
+    },
+    {
+      "id": 4,
+      "title": "Vijayadashami Greetings — Chayam Festival Campaign",
+      "category": "Cultural & Festival Campaign",
+      "description": "Traditional Malayalam calligraphy, floral arrangements, brass lamp, and veena.",
+      "image": "/designs/design4.jpg",
+      "badge": "Festival Campaign",
+      "aspect": "3:4"
+    }
+  ],
+  "webProjects": [
+    {
+      "id": 1,
+      "title": "Chayam Advertising Agency Portal",
+      "url": "https://chayamadvertising.com",
+      "goal": "Agency brand authority & client booking portal with direct WhatsApp lead capture.",
+      "techStack": ["Next.js", "Tailwind CSS", "Lovable", "TypeScript"],
+      "badge": "Live Agency Portal"
+    },
+    {
+      "id": 2,
+      "title": "AI Commercial Director 3D Studio",
+      "url": "https://jubu-protoflio.vercel.app",
+      "goal": "Interactive 3D studio portfolio featuring real-time video database and 60fps GPU keyframes.",
+      "techStack": ["Next.js 14", "Python & Django", "Framer Motion", "Tailwind CSS"],
+      "badge": "3D Studio & CMS"
+    }
+  ],
+  "linkedinProfileUrl": "https://www.linkedin.com/in/jbcreations6",
+  "whatsappUrl": "https://wa.me/918129418544?text=Hi%20Muhammed%20Jubair%2C%20I%20saw%20your%20portfolio%20and%20want%20to%20discuss%20a%20commercial%20ad%20project."
+}

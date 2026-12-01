@@ -23,28 +23,34 @@ export default function FooterSection() {
   const [googleDriveUrl, setGoogleDriveUrl] = useState(PORTFOLIO_CONFIG.googleDriveUrl);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('mjt_media_showcase_v1');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.instagramProfileUrl && parsed.instagramProfileUrl !== 'https://www.instagram.com/') {
-          setInstagramUrl(parsed.instagramProfileUrl);
+    const syncFooter = () => {
+      try {
+        const saved = localStorage.getItem('mjt_media_showcase_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.instagramProfileUrl && parsed.instagramProfileUrl !== 'https://www.instagram.com/') {
+            setInstagramUrl(parsed.instagramProfileUrl);
+          }
+          if (parsed.youtubeChannelUrl && parsed.youtubeChannelUrl !== 'https://www.youtube.com/') {
+            setYoutubeUrl(parsed.youtubeChannelUrl);
+          }
+          if (parsed.linkedinProfileUrl && parsed.linkedinProfileUrl !== 'https://www.linkedin.com/') {
+            setLinkedinUrl(parsed.linkedinProfileUrl);
+          }
+          if (parsed.googleDriveUrl && parsed.googleDriveUrl !== 'https://drive.google.com/') {
+            setGoogleDriveUrl(parsed.googleDriveUrl);
+          } else {
+            setGoogleDriveUrl(PORTFOLIO_CONFIG.googleDriveUrl);
+          }
         }
-        if (parsed.youtubeChannelUrl && parsed.youtubeChannelUrl !== 'https://www.youtube.com/') {
-          setYoutubeUrl(parsed.youtubeChannelUrl);
-        }
-        if (parsed.linkedinProfileUrl && parsed.linkedinProfileUrl !== 'https://www.linkedin.com/') {
-          setLinkedinUrl(parsed.linkedinProfileUrl);
-        }
-        if (parsed.googleDriveUrl && parsed.googleDriveUrl !== 'https://drive.google.com/') {
-          setGoogleDriveUrl(parsed.googleDriveUrl);
-        } else {
-          setGoogleDriveUrl(PORTFOLIO_CONFIG.googleDriveUrl);
-        }
+      } catch {
+        // fallback
       }
-    } catch {
-      // fallback
-    }
+    };
+
+    syncFooter();
+    window.addEventListener('mjt_config_updated', syncFooter);
+    return () => window.removeEventListener('mjt_config_updated', syncFooter);
   }, []);
 
   return (
