@@ -47,29 +47,37 @@ export function parseYouTubeUrl(url: string): ParsedVideo {
 }
 
 export function parseInstagramUrl(url: string): ParsedVideo {
-  if (!url || url.includes('PASTE_REEL_LINK')) {
+  const cleanUrl = (url || '').trim();
+  if (!cleanUrl || cleanUrl.includes('PASTE_REEL_LINK')) {
     return { isValid: false, type: 'instagram' };
   }
 
-  // Direct video file link
-  if (url.match(/\.(mp4|webm|mov)(\?.*)?$/i)) {
+  // Direct video file link (uploaded .mp4, raw GitHub video URL, or base64 data URL)
+  if (
+    cleanUrl.match(/\.(mp4|webm|mov|m4v)(\?.*)?$/i) ||
+    cleanUrl.startsWith('/videos/') ||
+    cleanUrl.startsWith('data:video/') ||
+    cleanUrl.startsWith('blob:')
+  ) {
     return {
       isValid: true,
       type: 'direct',
       id: 'direct-video',
-      embedUrl: url,
+      embedUrl: cleanUrl,
       isDirectVideo: true
     };
   }
 
-  const match = url.match(/(?:reel|p)\/([a-zA-Z0-9_-]+)/);
+  // Match /reel/CODE, /reels/CODE (plural), /p/CODE, or /tv/CODE
+  const match = cleanUrl.match(/instagram\.com\/(?:[^/]+\/)?(?:reels?|p|tv)\/([a-zA-Z0-9_-]+)/i)
+    || cleanUrl.match(/(?:reels?|p|tv)\/([a-zA-Z0-9_-]+)/i);
+
   if (match && match[1]) {
     const code = match[1];
     return {
       isValid: true,
       type: 'instagram',
       id: code,
-      // Embed WITHOUT captioned to remove author profile, like counts, and scrollbars!
       embedUrl: `https://www.instagram.com/reel/${code}/embed/`,
     };
   }

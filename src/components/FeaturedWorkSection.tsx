@@ -110,6 +110,76 @@ async function compressImage(
 }
 
 /**
+ * Captures a lightweight JPEG cover frame from a local video file
+ * so newly uploaded Reels immediately display an accurate preview card.
+ */
+async function captureVideoThumbnail(file: File): Promise<string> {
+  if (typeof window === 'undefined' || !file.type.startsWith('video/')) {
+    return '';
+  }
+
+  return new Promise((resolve) => {
+    const objectUrl = URL.createObjectURL(file);
+    const video = document.createElement('video');
+    video.preload = 'metadata';
+    video.muted = true;
+    video.playsInline = true;
+
+    const cleanup = () => {
+      URL.revokeObjectURL(objectUrl);
+    };
+
+    const timer = setTimeout(() => {
+      cleanup();
+      resolve('');
+    }, 3500);
+
+    video.onloadeddata = () => {
+      try {
+        video.currentTime = Math.min(0.2, (video.duration || 1) * 0.1);
+      } catch {
+        clearTimeout(timer);
+        cleanup();
+        resolve('');
+      }
+    };
+
+    video.onseeked = () => {
+      try {
+        const targetW = 450;
+        const ratio = video.videoHeight && video.videoWidth ? video.videoHeight / video.videoWidth : 16 / 9;
+        const targetH = Math.round(targetW * ratio);
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(video, 0, 0, targetW, targetH);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          clearTimeout(timer);
+          cleanup();
+          resolve(dataUrl);
+          return;
+        }
+      } catch {
+        // Ignore capture failures
+      }
+      clearTimeout(timer);
+      cleanup();
+      resolve('');
+    };
+
+    video.onerror = () => {
+      clearTimeout(timer);
+      cleanup();
+      resolve('');
+    };
+
+    video.src = objectUrl;
+  });
+}
+
+/**
  * Scaled Desktop Browser Iframe Component
  * Automatically calculates dynamic scale ratio to render a 1280x800 desktop
  * website preview cleanly inside any responsive container with zero horizontal distortion.
@@ -248,19 +318,23 @@ export default function FeaturedWorkSection() {
         } else {
           setInstagramProfileUrl(PORTFOLIO_CONFIG.instagramProfileUrl);
         }
-        if (Array.isArray(parsed.instagramReels) && parsed.instagramReels.length === 4) {
+        if (Array.isArray(parsed.instagramReels) && parsed.instagramReels.length > 0) {
           const sanitizedReels = parsed.instagramReels.map((item: any, idx: number) => {
-            let cleanUrl = item.url || '';
+            let cleanUrl = typeof item.url === 'string' ? item.url : '';
             if (cleanUrl.endsWith('.mov')) {
               cleanUrl = cleanUrl.replace(/\.mov$/i, '.mp4');
             }
-            if (!cleanUrl || cleanUrl.includes('PASTE_REEL_LINK')) {
-              cleanUrl = PORTFOLIO_CONFIG.instagramReels[idx].url;
+            if (cleanUrl.includes('PASTE_REEL_LINK')) {
+              cleanUrl = PORTFOLIO_CONFIG.instagramReels[idx]?.url || '';
             }
+            const defaultReel = PORTFOLIO_CONFIG.instagramReels[idx];
+            const thumb = typeof item.thumbnail === 'string'
+              ? item.thumbnail
+              : (cleanUrl && defaultReel && cleanUrl === defaultReel.url ? defaultReel.thumbnail : '');
             return {
               ...item,
               url: cleanUrl,
-              thumbnail: `/reels/reel${idx + 1}.jpg`
+              thumbnail: thumb
             };
           });
           setInstagramReels(sanitizedReels);
@@ -404,8 +478,9 @@ export default function FeaturedWorkSection() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
       window.dispatchEvent(new Event('mjt_config_updated'));
-    } catch {
-      // LocalStorage not available
+    } catch (storageErr) {
+      console.warn('LocalStorage quota notice:', storageErr);
+      alert('Changes applied to the current view, but browser storage limit (5 MB) was exceeded — remove unused large uploads or upload on localhost / configure GITHUB_TOKEN on Vercel for permanent persistence.');
     }
 
     setIsLocked(true);
@@ -508,6 +583,67 @@ export default function FeaturedWorkSection() {
     ]);
   };
 
+  const handleAddNewReel = () => {
+    const nextId = editReels.length > 0 ? Math.max(...editReels.map((r) => r.id)) + 1 : 1;
+    const labelNum = nextId < 10 ? `0${nextId}` : `${nextId}`;
+    setEditReels((prev) => [
+      ...prev,
+      {
+        id: nextId,
+        title: `AI Commercial Video ${labelNum}`,
+        url: '',
+        thumbnail: '',
+      },
+    ]);
+  };
+
+  const handleDeleteReelCard = (id: number) => {
+    if (editReels.length <= 1) {
+      alert('At least 1 Instagram Reel slot must remain in the showcase.');
+      return;
+    }
+    setEditReels((prev) => prev.filter((r) => r.id !== id));
+  };
+
+  const handleClearReelVideo = (index: number) => {
+    const copy = [...editReels];
+    copy[index] = {
+      ...copy[index],
+      url: '',
+      thumbnail: '',
+    };
+    setEditReels(copy);
+  };
+
+  const handleReelThumbnailUpload = async (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const key = `reel-thumb-${index}`;
+    setUploadingKey(key);
+    try {
+      const compressed = await compressImage(file, 900, 0.8);
+      let finalThumb = compressed.dataUrl;
+      try {
+        const formData = new FormData();
+        formData.append('type', 'image');
+        formData.append('file', compressed.blob, compressed.name);
+        const res = await fetch('/api/upload', { method: 'POST', body: formData });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.success && data.url) finalThumb = data.url;
+        }
+      } catch {
+        // Keep compressed dataUrl fallback
+      }
+      const copy = [...editReels];
+      copy[index] = { ...copy[index], thumbnail: finalThumb };
+      setEditReels(copy);
+    } finally {
+      setUploadingKey(null);
+      e.target.value = '';
+    }
+  };
+
   // Direct Video & File Upload Handler
   const handleFileUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -524,6 +660,7 @@ export default function FeaturedWorkSection() {
       let fileToSend: Blob = file;
       let fileName: string = file.name;
       let finalUrl = '';
+      let capturedVideoThumb = '';
 
       if (target === 'design') {
         const compressed = await compressImage(file, 1600, 0.82);
@@ -531,12 +668,22 @@ export default function FeaturedWorkSection() {
         fileName = compressed.name;
         finalUrl = compressed.dataUrl;
       } else {
-        // Video file size safeguard for Vercel's 4.5MB serverless limit
-        if (file.size > 4.2 * 1024 * 1024) {
-          alert(`Notice: Video file (${(file.size / (1024 * 1024)).toFixed(1)} MB) exceeds serverless hosting limit (4.5 MB).\n\nPlease upload a compressed MP4 video under 4.5 MB or paste your Instagram Reel / YouTube Shorts URL directly into the field.`);
+        const isLocalhost =
+          typeof window !== 'undefined' &&
+          (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+        // Enforce 4.2MB limit only on hosted serverless deployments (Vercel), not on localhost
+        if (!isLocalhost && file.size > 4.2 * 1024 * 1024) {
+          alert(
+            `Notice: Video file (${(file.size / (1024 * 1024)).toFixed(1)} MB) exceeds Vercel's 4.5 MB serverless upload limit.\n\nPlease upload a compressed MP4 under 4.2 MB, upload on localhost & push to GitHub, or paste your Instagram Reel URL.`
+          );
           setUploadingKey(null);
           e.target.value = '';
           return;
+        }
+
+        if (target === 'reel') {
+          capturedVideoThumb = await captureVideoThumbnail(file);
         }
       }
 
@@ -544,6 +691,7 @@ export default function FeaturedWorkSection() {
       formData.append('file', fileToSend, fileName);
       formData.append('type', target === 'design' ? 'image' : 'video');
 
+      let uploadErrorMsg = '';
       try {
         const res = await fetch('/api/upload', {
           method: 'POST',
@@ -559,15 +707,22 @@ export default function FeaturedWorkSection() {
           } catch {
             // Keep fallback
           }
+        } else {
+          uploadErrorMsg = `Server returned status ${res.status}`;
         }
-      } catch (err) {
+      } catch (err: any) {
+        uploadErrorMsg = err?.message || 'Upload request failed';
         console.warn('Upload endpoint notice:', err);
       }
 
       if (finalUrl) {
         if (target === 'reel') {
           const copy = [...editReels];
-          copy[index].url = finalUrl;
+          copy[index] = {
+            ...copy[index],
+            url: finalUrl,
+            thumbnail: capturedVideoThumb || copy[index].thumbnail || '',
+          };
           setEditReels(copy);
         } else if (target === 'short') {
           const copy = [...editShorts];
@@ -578,6 +733,8 @@ export default function FeaturedWorkSection() {
           copy[index].image = finalUrl;
           setEditDesigns(copy);
         }
+      } else if (uploadErrorMsg) {
+        alert(`Video upload failed (${uploadErrorMsg}). Try compressing the MP4 under 4.2 MB or pasting a direct URL.`);
       }
     } catch (err: any) {
       alert('Upload notice: ' + (err?.message || 'Processing file'));
@@ -819,13 +976,15 @@ export default function FeaturedWorkSection() {
                 </span>
               </div>
 
-              {/* 4 Vertical Reels Grid */}
+              {/* Dynamic Vertical Reels Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-                {instagramReels.map((reel) => {
+                {instagramReels.map((reel, idx) => {
                   const parsed = parseInstagramUrl(reel.url);
-                  const isDirect = parsed.isDirectVideo || reel.url.startsWith('/videos/') || reel.url.endsWith('.mp4');
+                  const isDirect = Boolean(parsed.isDirectVideo);
+                  const hasUrl = Boolean(reel.url && reel.url.trim() !== '');
                   const isPlaying = playingReelId === reel.id;
-                  const posterImg = reel.thumbnail || `/reels/reel${reel.id}.jpg`;
+                  const posterImg = reel.thumbnail || '';
+                  const cardNumber = idx + 1 < 10 ? `0${idx + 1}` : `${idx + 1}`;
 
                   return (
                     <div
@@ -847,7 +1006,7 @@ export default function FeaturedWorkSection() {
                             <X className="w-4 h-4" />
                           </button>
 
-                          {/* 1. Direct Uploaded Video */}
+                          {/* 1. Direct Uploaded Video (.mp4 / .mov / raw URL) */}
                           {isDirect ? (
                             <video
                               src={reel.url}
@@ -858,47 +1017,82 @@ export default function FeaturedWorkSection() {
                               className="w-full h-full object-cover rounded-2xl"
                             />
                           ) : parsed.isValid && parsed.embedUrl ? (
-                            /* 2. Embedded Instagram Reel - Cropping off bottom 'View profile' & comments */
-                            <div className="relative w-full h-full overflow-hidden rounded-2xl bg-black">
+                            /* 2. Embedded Instagram Reel with Direct Fallback Link */
+                            <div className="relative w-full h-full overflow-hidden rounded-2xl bg-black flex flex-col">
                               <iframe
                                 src={parsed.embedUrl}
-                                className="w-full h-[126%] -translate-y-[10%] border-0"
-                                scrolling="no"
-                                style={{ overflow: 'hidden' }}
-                                allow="autoplay; encrypted-media; picture-in-picture"
+                                className="w-full flex-1 border-0 bg-white"
+                                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
                                 allowFullScreen
                                 title={reel.title}
                               />
+                              <a
+                                href={reel.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="shrink-0 w-full py-2 px-3 bg-[#111116] hover:bg-crimson text-white text-[10px] font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 border-t border-white/10 transition-colors"
+                              >
+                                <Instagram className="w-3 h-3" />
+                                <span>Open Reel on Instagram</span>
+                                <ExternalLink className="w-3 h-3" />
+                              </a>
                             </div>
                           ) : (
-                            <video
-                              src={`/videos/reel${reel.id}.mp4`}
-                              controls
-                              autoPlay
-                              playsInline
-                              loop
-                              className="w-full h-full object-cover rounded-2xl"
-                            />
+                            /* 3. Empty or Unplayable Link State */
+                            <div className="w-full h-full flex flex-col items-center justify-center p-5 text-center space-y-3 bg-[#0E0E13]">
+                              <Instagram className="w-8 h-8 text-crimson opacity-80" />
+                              <p className="text-xs text-metallic leading-relaxed">
+                                {hasUrl
+                                  ? 'Instagram blocked inline playback for this link or the link format could not be embedded.'
+                                  : 'No video uploaded for this slot yet. Unlock Admin to upload an MP4 or paste a Reel URL.'}
+                              </p>
+                              {hasUrl && (
+                                <a
+                                  href={reel.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-crimson hover:bg-crimson-bright text-white text-[11px] font-bold uppercase tracking-wider transition-colors"
+                                >
+                                  <span>Watch on Instagram</span>
+                                  <ArrowUpRight className="w-3.5 h-3.5" />
+                                </a>
+                              )}
+                            </div>
                           )}
                         </div>
                       ) : (
-                        /* Front Face: Pure Video Starting Frame Visual with Sleek Play Button (NO TEXT CLUTTER) */
+                        /* Front Face: Pure Video Starting Frame Visual with Sleek Play Button */
                         <div
                           onClick={() => {
                             setPlayingReelId(reel.id);
                           }}
                           className="h-full w-full relative flex flex-col justify-between p-4 cursor-pointer overflow-hidden rounded-2xl group/card"
                         >
-                          {/* Background: Exact Video Starting Frame */}
-                          <div className="absolute inset-0 z-0">
-                            <Image
-                              src={posterImg}
-                              alt={reel.title}
-                              fill
-                              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                              className="object-cover group-hover/card:scale-105 transition-transform duration-500 opacity-100"
-                              priority={reel.id <= 2}
-                            />
+                          {/* Background: Custom Poster Image, Live Video Frame, or Clean Dark Gradient */}
+                          <div className="absolute inset-0 z-0 bg-gradient-to-br from-[#191217] via-[#0F0F14] to-[#08080B]">
+                            {posterImg ? (
+                              <Image
+                                src={posterImg}
+                                alt={reel.title}
+                                fill
+                                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                                className="object-cover group-hover/card:scale-105 transition-transform duration-500 opacity-100"
+                                priority={idx < 2}
+                              />
+                            ) : isDirect && hasUrl ? (
+                              <video
+                                src={`${reel.url}#t=0.1`}
+                                muted
+                                playsInline
+                                preload="metadata"
+                                className="w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-500"
+                              />
+                            ) : (
+                              <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center opacity-70">
+                                <Instagram className="w-10 h-10 text-crimson/50 mb-16" />
+                              </div>
+                            )}
                             {/* Subtle dark vignette on hover only */}
                             <div className="absolute inset-0 bg-black/25 opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 pointer-events-none" />
                           </div>
@@ -907,16 +1101,24 @@ export default function FeaturedWorkSection() {
                           <div className="relative z-10 flex items-center justify-between">
                             <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-black/75 text-white border border-white/20 backdrop-blur-md shadow-md">
                               <Instagram className="w-3 h-3 text-crimson" />
-                              <span>Reel 0{reel.id}</span>
+                              <span>Reel {cardNumber}</span>
                             </span>
-                            {isDirect && (
+                            {isDirect ? (
                               <span className="text-[9px] font-mono text-emerald-400 px-2 py-0.5 rounded-full bg-black/75 border border-emerald-500/30 backdrop-blur-md font-semibold">
                                 9:16 HD
                               </span>
-                            )}
+                            ) : parsed.type === 'instagram' && parsed.isValid ? (
+                              <span className="text-[9px] font-mono text-crimson px-2 py-0.5 rounded-full bg-black/75 border border-crimson/30 backdrop-blur-md font-semibold">
+                                IG REEL
+                              </span>
+                            ) : !hasUrl ? (
+                              <span className="text-[9px] font-mono text-amber-400 px-2 py-0.5 rounded-full bg-black/75 border border-amber-500/30 backdrop-blur-md font-semibold">
+                                EMPTY
+                              </span>
+                            ) : null}
                           </div>
 
-                          {/* Center: Frosted Glass Play Button (clean, no text covering video) */}
+                          {/* Center: Frosted Glass Play Button */}
                           <div className="relative z-10 self-center my-auto">
                             <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-black/60 hover:bg-crimson border border-white/30 hover:border-crimson text-white flex items-center justify-center group-hover/card:scale-115 group-hover/card:bg-crimson group-hover/card:border-crimson group-hover/card:shadow-[0_0_30px_rgba(220,38,38,0.7)] backdrop-blur-md transition-all duration-300 shadow-xl">
                               <Play className="w-6 h-6 sm:w-7 sm:h-7 fill-current ml-0.5" />
@@ -928,8 +1130,8 @@ export default function FeaturedWorkSection() {
                             <span className="bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] border border-white/10 font-semibold tracking-wider">
                               TAP TO PLAY
                             </span>
-                            <span className="bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] border border-white/10 text-crimson font-bold">
-                              AI VIDEO
+                            <span className="bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] border border-white/10 text-crimson font-bold truncate max-w-[110px]">
+                              {hasUrl ? 'AI VIDEO' : 'ADD VIDEO'}
                             </span>
                           </div>
 
@@ -1583,24 +1785,75 @@ export default function FeaturedWorkSection() {
                     </p>
                   </div>
 
-                  {/* 4 Reel Items with Direct Video Upload */}
+                  {/* Dynamic Reel Items with Upload, Remove Video, Add New & Delete Controls */}
                   <div className="space-y-4">
-                    <span className="text-xs font-mono text-white/80 font-bold block">
-                      4 Reel Items (Upload MP4 or Paste Reel URL):
-                    </span>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-mono text-white/80 font-bold">
+                        Instagram Reels &amp; Videos ({editReels.length} Slots — Upload MP4 or Paste Reel URL):
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleAddNewReel}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-crimson hover:bg-crimson-bright text-white text-[11px] font-mono font-bold uppercase tracking-wider transition-all shadow-sm"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Add New Video / Reel</span>
+                      </button>
+                    </div>
+
+                    {/* Honest Note on Instagram Embeds vs Direct MP4 */}
+                    <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-200 leading-relaxed">
+                      <strong>Tip:</strong> Direct <strong>.mp4 uploads</strong> always play 100% smoothly inside your site. Instagram Reel links (<code className="text-white">/reel/...</code> or <code className="text-white">/reels/...</code>) work for many public reels, but Meta/Instagram may block inline playback on reels with licensed music or login restrictions (a direct &quot;Open Reel on Instagram&quot; fallback button is shown automatically).
+                    </div>
 
                     {editReels.map((reel, idx) => {
                       const isUploading = uploadingKey === `reel-${idx}`;
+                      const isUploadingThumb = uploadingKey === `reel-thumb-${idx}`;
+                      const parsed = parseInstagramUrl(reel.url);
+                      const hasUrl = Boolean(reel.url && reel.url.trim() !== '');
 
                       return (
                         <div key={reel.id} className="p-4 rounded-xl bg-white/5 border border-white/10 space-y-3">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-mono font-bold text-crimson">
-                              Reel #{reel.id}
-                            </span>
-                            <span className="text-[10px] font-mono text-metallic">
-                              Format: 9:16 Vertical Video
-                            </span>
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-mono font-bold text-crimson">
+                                Reel #{idx + 1}
+                              </span>
+                              {hasUrl && parsed.isDirectVideo && (
+                                <span className="text-[10px] font-mono text-emerald-400 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30">
+                                  Direct Video Active
+                                </span>
+                              )}
+                              {hasUrl && parsed.type === 'instagram' && parsed.isValid && (
+                                <span className="text-[10px] font-mono text-sky-400 px-2 py-0.5 rounded-full bg-sky-500/10 border border-sky-500/30">
+                                  IG Reel Embed Ready
+                                </span>
+                              )}
+                              {hasUrl && !parsed.isValid && (
+                                <span className="text-[10px] font-mono text-amber-400 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30">
+                                  Check URL Format
+                                </span>
+                              )}
+                              {!hasUrl && (
+                                <span className="text-[10px] font-mono text-metallic px-2 py-0.5 rounded-full bg-white/5 border border-white/10">
+                                  Empty Slot
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                              {editReels.length > 1 && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteReelCard(reel.id)}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white border border-red-500/30 text-[10px] font-mono font-bold transition-colors"
+                                  title="Delete this Reel slot"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                  <span>Delete Slot</span>
+                                </button>
+                              )}
+                            </div>
                           </div>
 
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1632,40 +1885,63 @@ export default function FeaturedWorkSection() {
                                   copy[idx].url = e.target.value;
                                   setEditReels(copy);
                                 }}
-                                placeholder="/videos/... or https://instagram.com/reel/..."
+                                placeholder="/videos/... or https://www.instagram.com/reel/..."
                                 className="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/10 focus:border-crimson focus:outline-none text-white text-xs font-mono"
                               />
                             </div>
                           </div>
 
-                          {/* Direct Video File Upload Button */}
-                          <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-white/5">
-                            <label className="cursor-pointer inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-crimson/20 hover:bg-crimson text-crimson hover:text-white border border-crimson/40 text-[11px] font-mono font-bold tracking-wider uppercase transition-all duration-200">
-                              {isUploading ? (
-                                <>
-                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                  <span>Uploading MP4...</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Upload className="w-3.5 h-3.5" />
-                                  <span>Upload Video (MP4)</span>
-                                </>
-                              )}
-                              <input
-                                type="file"
-                                accept="video/mp4,video/webm,video/quicktime,video/*"
-                                onChange={(e) => handleFileUpload(e, 'reel', idx)}
-                                disabled={isUploading}
-                                className="hidden"
-                              />
-                            </label>
+                          {/* Video Upload, Cover Thumbnail Upload & Remove Video Buttons */}
+                          <div className="pt-2 flex flex-wrap items-center justify-between gap-2.5 border-t border-white/5">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <label className="cursor-pointer inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-crimson/20 hover:bg-crimson text-crimson hover:text-white border border-crimson/40 text-[11px] font-mono font-bold tracking-wider uppercase transition-all duration-200">
+                                {isUploading ? (
+                                  <>
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                    <span>Uploading MP4...</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Upload className="w-3.5 h-3.5" />
+                                    <span>{hasUrl ? 'Replace Video (MP4)' : 'Upload Video (MP4)'}</span>
+                                  </>
+                                )}
+                                <input
+                                  type="file"
+                                  accept="video/mp4,video/webm,video/quicktime,video/*"
+                                  onChange={(e) => handleFileUpload(e, 'reel', idx)}
+                                  disabled={isUploading}
+                                  className="hidden"
+                                />
+                              </label>
 
-                            {reel.url.startsWith('/videos/') && (
-                              <span className="text-[10px] font-mono text-emerald-400 flex items-center gap-1">
-                                <FileCheck className="w-3 h-3" />
-                                <span>Uploaded file active</span>
-                              </span>
+                              <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/90 border border-white/15 text-[11px] font-mono transition-colors">
+                                {isUploadingThumb ? (
+                                  <Loader2 className="w-3 h-3 animate-spin" />
+                                ) : (
+                                  <Upload className="w-3 h-3" />
+                                )}
+                                <span>{reel.thumbnail ? 'Change Cover' : 'Add Cover Image'}</span>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  onChange={(e) => handleReelThumbnailUpload(e, idx)}
+                                  disabled={isUploadingThumb}
+                                  className="hidden"
+                                />
+                              </label>
+                            </div>
+
+                            {hasUrl && (
+                              <button
+                                type="button"
+                                onClick={() => handleClearReelVideo(idx)}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500 text-red-400 hover:text-white border border-red-500/30 text-[11px] font-mono font-bold transition-colors"
+                                title="Remove current video or link from this slot"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>Remove Video</span>
+                              </button>
                             )}
                           </div>
                         </div>
