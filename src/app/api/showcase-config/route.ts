@@ -4,6 +4,7 @@ import path from 'path';
 import { ADMIN_CREDENTIALS } from '@/config/portfolio.config';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN || '';
 const REPO_OWNER = process.env.GITHUB_REPO_OWNER || 'chayamadvertising';
@@ -31,12 +32,13 @@ async function readGitHubConfig(): Promise<any | null> {
   try {
     if (GITHUB_TOKEN) {
       const apiRes = await fetch(
-        `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${CONFIG_REPO_PATH}?ref=main`,
+        `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${CONFIG_REPO_PATH}?ref=main&t=${Date.now()}`,
         {
           headers: {
             Authorization: `Bearer ${GITHUB_TOKEN}`,
             Accept: 'application/vnd.github.raw+json',
             'User-Agent': 'jubu-portfolio-app',
+            'Cache-Control': 'no-cache',
           },
           cache: 'no-store',
         }

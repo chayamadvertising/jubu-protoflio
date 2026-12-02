@@ -803,8 +803,9 @@ export default function FeaturedWorkSection() {
   };
 
   // Reset to Default Config
-  const handleResetToDefaults = () => {
+  const handleResetToDefaults = async () => {
     if (confirm('Reset all links, videos, and platforms back to default configuration?')) {
+      setSavingToCloud(true);
       localStorage.removeItem(STORAGE_KEY);
       setInstagramProfileUrl(PORTFOLIO_CONFIG.instagramProfileUrl);
       setInstagramReels(PORTFOLIO_CONFIG.instagramReels);
@@ -816,8 +817,33 @@ export default function FeaturedWorkSection() {
       setEditWebProjects(PORTFOLIO_CONFIG.webProjects || []);
       setLinkedinProfileUrl(PORTFOLIO_CONFIG.linkedinProfileUrl || 'https://www.linkedin.com/');
       setWhatsappUrl(PORTFOLIO_CONFIG.whatsappUrl);
+
+      const defaultPayload = {
+        updatedAt: Date.now(),
+        instagramProfileUrl: PORTFOLIO_CONFIG.instagramProfileUrl,
+        instagramReels: PORTFOLIO_CONFIG.instagramReels,
+        youtubeChannelUrl: PORTFOLIO_CONFIG.youtubeChannelUrl,
+        youtubeShorts: PORTFOLIO_CONFIG.youtubeShorts,
+        googleDriveUrl: PORTFOLIO_CONFIG.googleDriveUrl,
+        commercialDesigns: PORTFOLIO_CONFIG.commercialDesigns,
+        webProjects: PORTFOLIO_CONFIG.webProjects || [],
+        linkedinProfileUrl: PORTFOLIO_CONFIG.linkedinProfileUrl || 'https://www.linkedin.com/',
+        whatsappUrl: PORTFOLIO_CONFIG.whatsappUrl,
+      };
+
+      try {
+        await fetch('/api/showcase-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ config: defaultPayload, auth: ADMIN_CREDENTIALS }),
+        });
+      } catch {}
+
+      window.dispatchEvent(new Event('mjt_config_updated'));
+      setSavingToCloud(false);
       setShowAdminModal(false);
       setIsLocked(true);
+      setSaveMessage('Defaults restored cleanly.');
       setSaveSuccessNotice(true);
       setTimeout(() => setSaveSuccessNotice(false), 3000);
     }
