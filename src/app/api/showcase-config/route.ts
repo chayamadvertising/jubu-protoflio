@@ -75,36 +75,45 @@ async function commitConfigToGitHub(configJson: string): Promise<{ ok: boolean; 
   };
 
   try {
-    // 1. Fetch existing file SHA so GitHub allows overwriting it
-    let sha: string | undefined;
-    const getRes = await fetch(`${url}?ref=main`, { headers, cache: 'no-store' });
-    if (getRes.ok) {
-      const existing = await getRes.json();
-      sha = existing?.sha;
-    }
+    for (let attempt = 0; attempt < 2; attempt++) {
+      // 1. Fetch existing file SHA so GitHub allows overwriting it
+      let sha: string | undefined;
+      const getRes = await fetch(`${url}?ref=main&t=${Date.now()}`, { headers, cache: 'no-store' });
+      if (getRes.ok) {
+        const existing = await getRes.json();
+        sha = existing?.sha;
+      }
 
-    // 2. Commit updated JSON
-    const putBody: Record<string, any> = {
-      message: `chore(showcase): sync live portfolio links & media [admin]`,
-      content: Buffer.from(configJson, 'utf-8').toString('base64'),
-      branch: 'main',
-    };
-    if (sha) {
-      putBody.sha = sha;
-    }
+      // 2. Commit updated JSON
+      const putBody: Record<string, any> = {
+        message: `chore(showcase): sync live portfolio links & media [admin]`,
+        content: Buffer.from(configJson, 'utf-8').toString('base64'),
+        branch: 'main',
+      };
+      if (sha) {
+        putBody.sha = sha;
+      }
 
-    const putRes = await fetch(url, {
-      method: 'PUT',
-      headers,
-      body: JSON.stringify(putBody),
-    });
+      const putRes = await fetch(url, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify(putBody),
+      });
 
-    if (!putRes.ok) {
+      if (putRes.ok) {
+        return { ok: true };
+      }
+
+      // Retry once on 409 SHA conflict
+      if (putRes.status === 409 && attempt === 0) {
+        continue;
+      }
+
       const errText = await putRes.text();
       return { ok: false, error: `GitHub API (${putRes.status}): ${errText}` };
     }
 
-    return { ok: true };
+    return { ok: false, error: 'GitHub commit conflict' };
   } catch (err: any) {
     return { ok: false, error: err?.message || 'GitHub sync failed' };
   }

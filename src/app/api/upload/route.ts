@@ -29,8 +29,8 @@ async function commitToGitHub(folder: string, filename: string, buffer: Buffer):
     });
 
     if (res.ok) {
-      // Direct raw GitHub URL - accessible globally immediately without waiting for rebuild
-      return `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/public/${folder}/${filename}`;
+      // jsDelivr CDN serves exact MIME types (video/mp4, image/jpeg) immediately across all mobile & desktop browsers
+      return `https://cdn.jsdelivr.net/gh/${REPO_OWNER}/${REPO_NAME}@main/public/${folder}/${filename}`;
     } else {
       const err = await res.text();
       console.error('GitHub API error:', res.status, err);

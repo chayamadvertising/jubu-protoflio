@@ -180,6 +180,48 @@ async function captureVideoThumbnail(file: File): Promise<string> {
 }
 
 /**
+ * Converts a base64 data:image/... URL into a clean CDN URL via /api/upload
+ * so large inline base64 strings never bloat showcase-config.json or exceed Vercel's 4.5MB limit.
+ */
+async function uploadDataUrlImageIfNeeded(url: string, prefix = 'asset'): Promise<string> {
+  if (!url || !url.startsWith('data:image/')) {
+    return url;
+  }
+  try {
+    const res = await fetch(url);
+    const blob = await res.blob();
+    const formData = new FormData();
+    formData.append('type', 'image');
+    formData.append('file', blob, `${prefix}_${Date.now()}.jpg`);
+    const uploadRes = await fetch('/api/upload', { method: 'POST', body: formData });
+    if (uploadRes.ok) {
+      const data = await uploadRes.json();
+      if (data?.success && data.url && !data.url.startsWith('data:')) {
+        return data.url;
+      }
+    }
+  } catch {
+    // Keep original if upload fails
+  }
+  return url;
+}
+
+/**
+ * Normalizes raw.githubusercontent.com media URLs to cdn.jsdelivr.net
+ * so MP4 videos and images serve with proper MIME headers on iOS/mobile browsers.
+ */
+function normalizeMediaUrl(url: string): string {
+  if (!url) return url;
+  const rawMatch = url.match(
+    /^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/main\/public\/(.+)$/
+  );
+  if (rawMatch) {
+    return `https://cdn.jsdelivr.net/gh/${rawMatch[1]}/${rawMatch[2]}@main/public/${rawMatch[3]}`;
+  }
+  return url;
+}
+
+/**
  * Scaled Desktop Browser Iframe Component
  * Automatically calculates dynamic scale ratio to render a 1280x800 desktop
  * website preview cleanly inside any responsive container with zero horizontal distortion.
@@ -413,10 +455,14 @@ export default function FeaturedWorkSection() {
         if (data.config) {
           const serverTime = Number(data.config.updatedAt || 0);
           const localTime = Number(localParsed?.updatedAt || 0);
-          if (!localParsed || (serverTime > 0 && serverTime >= localTime)) {
+          const localUnsynced = localParsed?._cloudSynced === false;
+          if (!localParsed || localUnsynced || (serverTime > 0 && serverTime >= localTime)) {
             applyParsedConfig(data.config);
             try {
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(data.config));
+              localStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify({ ...data.config, _cloudSynced: true })
+              );
               window.dispatchEvent(new Event('mjt_config_updated'));
             } catch {}
           }
@@ -490,12 +536,48 @@ export default function FeaturedWorkSection() {
   // Save All Changes, Sync to Server / GitHub & Lock
   const handleSaveAndLock = async () => {
     setSavingToCloud(true);
+
+    // 1. Clean & migrate any inline base64 images/raw URLs before building cloud payload
+    const cleanedReels = await Promise.all(
+      editReels.map(async (r) => {
+        let nextUrl = normalizeMediaUrl(r.url);
+        if (nextUrl.startsWith('data:video/') && nextUrl.length > 200000) {
+          alert(
+            `Reel "${r.title}" contains an old inline video that cannot sync to the cloud. Please upload an MP4 under 4.2 MB or paste a URL.`
+          );
+          nextUrl = '';
+        }
+        const nextThumb = r.thumbnail?.startsWith('data:image/')
+          ? await uploadDataUrlImageIfNeeded(r.thumbnail, 'reel_thumb')
+          : normalizeMediaUrl(r.thumbnail || '');
+        return { ...r, url: nextUrl, thumbnail: nextThumb };
+      })
+    );
+
+    const cleanedShorts = editShorts.map((s) => ({
+      ...s,
+      url: normalizeMediaUrl(s.url),
+    }));
+
+    const cleanedDesigns = await Promise.all(
+      editDesigns.map(async (d) => {
+        const nextImg = d.image?.startsWith('data:image/')
+          ? await uploadDataUrlImageIfNeeded(d.image, 'design')
+          : normalizeMediaUrl(d.image || '');
+        return { ...d, image: nextImg };
+      })
+    );
+
+    setEditReels(cleanedReels);
+    setEditShorts(cleanedShorts);
+    setEditDesigns(cleanedDesigns);
+
     setInstagramProfileUrl(editInstagramProfile);
-    setInstagramReels(editReels);
+    setInstagramReels(cleanedReels);
     setYoutubeChannelUrl(editYoutubeChannel);
-    setYoutubeShorts(editShorts);
+    setYoutubeShorts(cleanedShorts);
     setGoogleDriveUrl(editGoogleDrive);
-    setCommercialDesigns(editDesigns);
+    setCommercialDesigns(cleanedDesigns);
     setWebProjects(editWebProjects);
     setLinkedinProfileUrl(editLinkedin);
     setWhatsappUrl(editWhatsapp);
@@ -503,40 +585,61 @@ export default function FeaturedWorkSection() {
     const payload = {
       updatedAt: Date.now(),
       instagramProfileUrl: editInstagramProfile,
-      instagramReels: editReels,
+      instagramReels: cleanedReels,
       youtubeChannelUrl: editYoutubeChannel,
-      youtubeShorts: editShorts,
+      youtubeShorts: cleanedShorts,
       googleDriveUrl: editGoogleDrive,
-      commercialDesigns: editDesigns,
+      commercialDesigns: cleanedDesigns,
       webProjects: editWebProjects,
       linkedinProfileUrl: editLinkedin,
       whatsappUrl: editWhatsapp
     };
 
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      window.dispatchEvent(new Event('mjt_config_updated'));
-    } catch (storageErr) {
-      console.warn('LocalStorage quota notice:', storageErr);
-    }
-
     let nextMsg = 'Saved in this browser only.';
+    let cloudSuccess = false;
+    let errorDetail = '';
+
     try {
       const res = await fetch('/api/showcase-config', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ config: payload, auth: ADMIN_CREDENTIALS }),
       });
-      const result = await res.json().catch(() => null);
-      if (result?.syncedToGitHub) {
-        nextMsg = 'Saved & synced LIVE to GitHub/Vercel! All phones and browsers will now see your updates.';
-      } else if (result?.savedToDisk) {
-        nextMsg = 'Saved to localhost (public/data/showcase-config.json). Push to GitHub to update your live Vercel link.';
+
+      if (!res.ok) {
+        const errBody = await res.text().catch(() => '');
+        errorDetail = `HTTP ${res.status} ${errBody.slice(0, 120)}`;
       } else {
-        nextMsg = 'Saved in this browser only. Add GITHUB_TOKEN in Vercel Environment Variables for instant global sync across all devices.';
+        const result = await res.json().catch(() => null);
+        if (result?.syncedToGitHub) {
+          cloudSuccess = true;
+          nextMsg = 'Saved & synced LIVE! All phones and browsers will now see your updates.';
+        } else if (result?.savedToDisk && !result?.isVercel) {
+          cloudSuccess = true;
+          nextMsg = 'Saved to localhost (public/data/showcase-config.json).';
+        } else {
+          errorDetail = result?.error || 'GITHUB_TOKEN sync did not complete.';
+        }
       }
-    } catch {
-      nextMsg = 'Saved in this browser only (server sync unreachable).';
+    } catch (err: any) {
+      errorDetail = err?.message || 'Network error reaching /api/showcase-config';
+    }
+
+    try {
+      const localRecord = cloudSuccess
+        ? { ...payload, _cloudSynced: true }
+        : { ...payload, updatedAt: 0, _cloudSynced: false };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(localRecord));
+      window.dispatchEvent(new Event('mjt_config_updated'));
+    } catch (storageErr) {
+      console.warn('LocalStorage quota notice:', storageErr);
+    }
+
+    if (!cloudSuccess && cloudStatus?.isVercel) {
+      alert(
+        `Cloud Sync Warning: Your changes were NOT saved globally to all devices (${errorDetail}).\n\nPlease make sure GITHUB_TOKEN is valid on Vercel and try saving again.`
+      );
+      nextMsg = `Local preview only — Cloud Sync failed (${errorDetail})`;
     }
 
     setSaveMessage(nextMsg);
@@ -831,21 +934,32 @@ export default function FeaturedWorkSection() {
         whatsappUrl: PORTFOLIO_CONFIG.whatsappUrl,
       };
 
+      let resetMsg = 'Defaults restored cleanly.';
       try {
-        await fetch('/api/showcase-config', {
+        const res = await fetch('/api/showcase-config', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ config: defaultPayload, auth: ADMIN_CREDENTIALS }),
         });
-      } catch {}
+        const result = await res.json().catch(() => null);
+        if (result?.syncedToGitHub) {
+          resetMsg = 'Defaults restored & synced LIVE across all phones and browsers!';
+        } else if (cloudStatus?.isVercel) {
+          alert(`Reset applied locally, but live server sync failed: ${result?.error || res.status}`);
+        }
+      } catch (err: any) {
+        if (cloudStatus?.isVercel) {
+          alert(`Reset applied locally, but live server sync failed: ${err?.message || 'Network error'}`);
+        }
+      }
 
       window.dispatchEvent(new Event('mjt_config_updated'));
       setSavingToCloud(false);
       setShowAdminModal(false);
       setIsLocked(true);
-      setSaveMessage('Defaults restored cleanly.');
+      setSaveMessage(resetMsg);
       setSaveSuccessNotice(true);
-      setTimeout(() => setSaveSuccessNotice(false), 3000);
+      setTimeout(() => setSaveSuccessNotice(false), 5000);
     }
   };
 
