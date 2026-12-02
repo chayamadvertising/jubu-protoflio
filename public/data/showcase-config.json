@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1796197023710,
+  "updatedAt": 1796197205335,
   "instagramProfileUrl": "https://www.instagram.com/jb_ai_creations?utm_source=qr&stkn=MTloenk3OHdpczEyMg==",
   "instagramReels": [
     {
@@ -11,8 +11,8 @@
     {
       "id": 2,
       "title": "AI Commercial Video 02",
-      "url": "/videos/reel2.mp4",
-      "thumbnail": "/reels/reel2.jpg"
+      "url": "https://cdn.jsdelivr.net/gh/chayamadvertising/jubu-protoflio@main/public/videos/1126__2__2__gwr_vide_1796197081247_1.mp4",
+      "thumbnail": "https://cdn.jsdelivr.net/gh/chayamadvertising/jubu-protoflio@main/public/designs/image_1796197093216_1.jpg"
     },
     {
       "id": 3,
@@ -97,7 +97,7 @@
     {
       "id": 1,
       "title": "Chayam Advertising Agency Portal",
-      "url": "https://chayamadvertising.com",
+      "url": "https://chayamadvertising.vercel.app/",
       "goal": "Agency brand authority & client booking portal with direct WhatsApp lead capture.",
       "techStack": [
         "Next.js",
@@ -109,8 +109,8 @@
     },
     {
       "id": 2,
-      "title": "AI Commercial Director 3D Studio",
-      "url": "https://jubu-protoflio.vercel.app",
+      "title": "white mart ecommerce website",
+      "url": "https://white-mart.vercel.app/",
       "goal": "Interactive 3D studio portfolio featuring real-time video database and 60fps GPU keyframes.",
       "techStack": [
         "Next.js 14",
