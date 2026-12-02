@@ -1,12 +1,12 @@
 {
-  "updatedAt": 1796196489389,
+  "updatedAt": 1796197023710,
   "instagramProfileUrl": "https://www.instagram.com/jb_ai_creations?utm_source=qr&stkn=MTloenk3OHdpczEyMg==",
   "instagramReels": [
     {
       "id": 1,
       "title": "AI Commercial Video 01",
-      "url": "/videos/reel1.mp4",
-      "thumbnail": "/reels/reel1.jpg"
+      "url": "https://cdn.jsdelivr.net/gh/chayamadvertising/jubu-protoflio@main/public/videos/Ezdan_oudh___zip_____1796197019427_1.mp4",
+      "thumbnail": "https://cdn.jsdelivr.net/gh/chayamadvertising/jubu-protoflio@main/public/designs/reel_thumb_179619702_1796197022862_1.jpg"
     },
     {
       "id": 2,
