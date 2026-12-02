@@ -1,5 +1,5 @@
 {
-  "updatedAt": 0,
+  "updatedAt": 1796196489389,
   "instagramProfileUrl": "https://www.instagram.com/jb_ai_creations?utm_source=qr&stkn=MTloenk3OHdpczEyMg==",
   "instagramReels": [
     {
@@ -58,7 +58,7 @@
   "commercialDesigns": [
     {
       "id": 1,
-      "title": "Chayam Advertising & Events — Flex, 3D LED & Printing",
+      "title": "Chayam Advertising & Events â€” Flex, 3D LED & Printing",
       "category": "Print & Commercial Production",
       "description": "High-impact flex printing, vinyl wraps, 3D LED signage, and brand installations.",
       "image": "/designs/design1.jpg",
@@ -67,7 +67,7 @@
     },
     {
       "id": 2,
-      "title": "Auditorium Grand Opening Launch — Mukkam Calicut",
+      "title": "Auditorium Grand Opening Launch â€” Mukkam Calicut",
       "category": "Event & Commercial Signage",
       "description": "Velvet unveil campaign, 3D architectural lighting, and opening announcement poster.",
       "image": "/designs/design2.jpg",
@@ -76,7 +76,7 @@
     },
     {
       "id": 3,
-      "title": "Para Parakkum Chayam — 3D Rocket Commercial Sign",
+      "title": "Para Parakkum Chayam â€” 3D Rocket Commercial Sign",
       "category": "3D Signage & Visual Identity",
       "description": "Dynamic 3D illuminated rocket exhaust signage with stadium floodlights.",
       "image": "/designs/design3.jpg",
@@ -85,7 +85,7 @@
     },
     {
       "id": 4,
-      "title": "Vijayadashami Greetings — Chayam Festival Campaign",
+      "title": "Vijayadashami Greetings â€” Chayam Festival Campaign",
       "category": "Cultural & Festival Campaign",
       "description": "Traditional Malayalam calligraphy, floral arrangements, brass lamp, and veena.",
       "image": "/designs/design4.jpg",
@@ -99,7 +99,12 @@
       "title": "Chayam Advertising Agency Portal",
       "url": "https://chayamadvertising.com",
       "goal": "Agency brand authority & client booking portal with direct WhatsApp lead capture.",
-      "techStack": ["Next.js", "Tailwind CSS", "Lovable", "TypeScript"],
+      "techStack": [
+        "Next.js",
+        "Tailwind CSS",
+        "Lovable",
+        "TypeScript"
+      ],
       "badge": "Live Agency Portal"
     },
     {
@@ -107,7 +112,12 @@
       "title": "AI Commercial Director 3D Studio",
       "url": "https://jubu-protoflio.vercel.app",
       "goal": "Interactive 3D studio portfolio featuring real-time video database and 60fps GPU keyframes.",
-      "techStack": ["Next.js 14", "Python & Django", "Framer Motion", "Tailwind CSS"],
+      "techStack": [
+        "Next.js 14",
+        "Python & Django",
+        "Framer Motion",
+        "Tailwind CSS"
+      ],
       "badge": "3D Studio & CMS"
     }
   ],
