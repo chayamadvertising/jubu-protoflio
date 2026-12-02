@@ -473,7 +473,7 @@ export default function FeaturedWorkSection() {
       });
   }, []);
 
-  // Open Admin Edit Modal (Protected by jubu41:5445)
+  // Open Admin Edit Modal (Protected)
   const handleOpenAdmin = () => {
     if (!isAuthenticated) {
       setAuthUsername('');
@@ -1021,7 +1021,7 @@ export default function FeaturedWorkSection() {
                   title="Admin Logged In - Click to Edit Showcase"
                 >
                   <Unlock className="w-3.5 h-3.5" />
-                  <span>Admin: Logged In (jubu41)</span>
+                  <span>Admin: Logged In</span>
                 </button>
                 <button
                   onClick={handleLogout}
@@ -1036,7 +1036,7 @@ export default function FeaturedWorkSection() {
               <button
                 onClick={handleOpenAdmin}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#111115] hover:bg-black text-white/90 hover:text-white border border-white/10 hover:border-crimson/50 text-xs font-mono font-medium tracking-wide transition-all duration-200 group shadow-sm"
-                title="Admin Authentication Required (jubu41)"
+                title="Admin Authentication Required"
               >
                 <Lock className="w-3.5 h-3.5 text-crimson group-hover:scale-110 transition-transform" />
                 <span>Admin: Locked [Edit &amp; Upload]</span>
@@ -1799,7 +1799,8 @@ export default function FeaturedWorkSection() {
                           setAuthUsername(e.target.value);
                           if (authError) setAuthError('');
                         }}
-                        placeholder="Enter username (e.g. jubu41)"
+                        placeholder=""
+                        autoComplete="username"
                         autoFocus
                         required
                         className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#16161D] border border-white/10 focus:border-crimson focus:outline-none text-white text-xs font-mono placeholder:text-metallic/50 transition-colors"
@@ -1822,7 +1823,8 @@ export default function FeaturedWorkSection() {
                           setAuthPassword(e.target.value);
                           if (authError) setAuthError('');
                         }}
-                        placeholder="Enter password (e.g. 5445)"
+                        placeholder=""
+                        autoComplete="current-password"
                         required
                         className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#16161D] border border-white/10 focus:border-crimson focus:outline-none text-white text-xs font-mono placeholder:text-metallic/50 transition-colors"
                       />
@@ -1883,7 +1885,7 @@ export default function FeaturedWorkSection() {
                         Showcase Links &amp; Video Uploads
                       </h3>
                       <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-mono text-emerald-400 font-bold">
-                        jubu41 : Verified
+                        Admin Verified
                       </span>
                     </div>
                     <p className="text-xs text-metallic">
