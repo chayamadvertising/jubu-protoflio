@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1796197205335,
+  "updatedAt": 1796197305027,
   "instagramProfileUrl": "https://www.instagram.com/jb_ai_creations?utm_source=qr&stkn=MTloenk3OHdpczEyMg==",
   "instagramReels": [
     {
@@ -57,15 +57,6 @@
   "googleDriveUrl": "https://drive.google.com/drive/home",
   "commercialDesigns": [
     {
-      "id": 1,
-      "title": "Chayam Advertising & Events â€” Flex, 3D LED & Printing",
-      "category": "Print & Commercial Production",
-      "description": "High-impact flex printing, vinyl wraps, 3D LED signage, and brand installations.",
-      "image": "/designs/design1.jpg",
-      "badge": "Print Production",
-      "aspect": "3:4"
-    },
-    {
       "id": 2,
       "title": "Auditorium Grand Opening Launch â€” Mukkam Calicut",
       "category": "Event & Commercial Signage",
@@ -76,20 +67,29 @@
     },
     {
       "id": 3,
-      "title": "Para Parakkum Chayam â€” 3D Rocket Commercial Sign",
-      "category": "3D Signage & Visual Identity",
-      "description": "Dynamic 3D illuminated rocket exhaust signage with stadium floodlights.",
-      "image": "/designs/design3.jpg",
-      "badge": "3D Signage",
+      "title": "WhatsApp Image 2026 12 01 at 3.29.56 PM (1)",
+      "category": "Commercial Production",
+      "description": "High-impact advertising & commercial visual asset",
+      "image": "https://cdn.jsdelivr.net/gh/chayamadvertising/jubu-protoflio@main/public/designs/WhatsApp_Image_2026-_1796197248515_1.jpg",
+      "badge": "Design Asset",
       "aspect": "3:4"
     },
     {
       "id": 4,
-      "title": "Vijayadashami Greetings â€” Chayam Festival Campaign",
-      "category": "Cultural & Festival Campaign",
-      "description": "Traditional Malayalam calligraphy, floral arrangements, brass lamp, and veena.",
-      "image": "/designs/design4.jpg",
-      "badge": "Festival Campaign",
+      "title": "WhatsApp Image 2026 12 01 at 3.29.56 PM",
+      "category": "Commercial Production",
+      "description": "High-impact advertising & commercial visual asset",
+      "image": "https://cdn.jsdelivr.net/gh/chayamadvertising/jubu-protoflio@main/public/designs/WhatsApp_Image_2026-_1796197251069_1.jpg",
+      "badge": "Design Asset",
+      "aspect": "3:4"
+    },
+    {
+      "id": 5,
+      "title": "WhatsApp Image 2026 11 04 at 4.44.01 PM",
+      "category": "Commercial Production",
+      "description": "High-impact advertising & commercial visual asset",
+      "image": "https://cdn.jsdelivr.net/gh/chayamadvertising/jubu-protoflio@main/public/designs/WhatsApp_Image_2026-_1796197300370_1.jpg",
+      "badge": "Design Asset",
       "aspect": "3:4"
     }
   ],
