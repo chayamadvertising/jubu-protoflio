@@ -16,7 +16,8 @@ import {
   Sparkles,
   BarChart2,
   Percent,
-  Layers
+  Layers,
+  Instagram
 } from 'lucide-react';
 
 interface CampaignData {
@@ -173,6 +174,50 @@ export default function MetaAdsSection() {
               <Download className="w-3.5 h-3.5 group-hover:translate-y-0.5 transition-transform" />
             </a>
           </div>
+        </motion.div>
+
+        {/* ================================================================
+            MANAGED CLIENT SOCIAL PAGE SPOTLIGHT // CHAYAM ADVERTISING
+            ================================================================ */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.12 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          className="mb-8 p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-[#1A0E16] via-[#121016] to-[#111115] border border-[#E1306C]/45 hover:border-[#E1306C] shadow-[0_10px_35px_rgba(225,48,108,0.14)] transition-all duration-300 flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+        >
+          <div className="flex items-start sm:items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-[#E1306C]/15 border border-[#E1306C]/40 flex items-center justify-center shrink-0">
+              <Instagram className="w-6 h-6 text-[#FF5C93]" />
+            </div>
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#E1306C]/20 text-[#FF5C93] border border-[#E1306C]/40">
+                  Client Page Handled
+                </span>
+                <span className="text-[10px] font-mono uppercase tracking-wider text-crimson font-bold">
+                  Meta Ads &amp; Social Media Marketing
+                </span>
+              </div>
+              <h3 className="font-display font-extrabold text-base sm:text-lg text-white">
+                Chayam Advertising <span className="text-[#FF5C93] font-mono text-xs sm:text-sm font-semibold ml-1">@chayamadvertising</span>
+              </h3>
+              <p className="text-xs text-metallic leading-relaxed max-w-2xl">
+                Live client Instagram page managed end-to-end — running performance Meta Ads, daily social media marketing, and commercial video creatives.
+              </p>
+            </div>
+          </div>
+
+          <a
+            href={PORTFOLIO_CONFIG.managedClientInstagramUrl || 'https://www.instagram.com/chayamadvertising?gwpx=Zm5yNDY4bGd5b3Zk'}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#E1306C] hover:bg-[#c8235a] text-white text-xs font-bold uppercase tracking-wider transition-all duration-200 hover:scale-[1.02] shadow-[0_8px_24px_rgba(225,48,108,0.35)] shrink-0 group"
+          >
+            <Instagram className="w-4 h-4" />
+            <span>Open Client Instagram Page</span>
+            <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+          </a>
         </motion.div>
 
         {/* ================================================================

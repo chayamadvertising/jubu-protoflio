@@ -59,6 +59,7 @@ export interface PortfolioConfigType {
     workflow: string;
   };
   instagramProfileUrl: string;
+  managedClientInstagramUrl: string;
   youtubeChannelUrl: string;
   youtubeChannelCustomUrl: string;
   linkedinProfileUrl: string;
@@ -98,6 +99,7 @@ export const PORTFOLIO_CONFIG: PortfolioConfigType = {
     workflow: "/pose3-seated-executive.png"
   },
   instagramProfileUrl: "https://www.instagram.com/jb_ai_creations?utm_source=qr&stkn=MTloenk3OHdpczEyMg==",
+  managedClientInstagramUrl: "https://www.instagram.com/chayamadvertising?gwpx=Zm5yNDY4bGd5b3Zk",
   youtubeChannelUrl: "https://youtube.com/@jbaicreations?si=AgkYT9OTHcIin3aU",
   youtubeChannelCustomUrl: "https://youtube.com/@jbaicreations?si=AgkYT9OTHcIin3aU",
   linkedinProfileUrl: "https://www.linkedin.com/in/jbcreations6",
